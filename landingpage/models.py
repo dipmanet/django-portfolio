@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 from datetime import date
 from django.urls import reverse
 from django_ckeditor_5.fields import CKEditor5Field
@@ -17,6 +18,8 @@ class Profile(models.Model):
 
     profile_picture = models.ImageField(
         upload_to="images/", null=True, blank=True)
+    cover_bg_picture = models.ImageField(
+        upload_to="images/", null=True, blank=True)
     bio = models.TextField(max_length=300, null=True, blank=True)
     freelanceAvailability = models.BooleanField(default=False)
     profession = models.CharField(max_length=30, null=True)
@@ -24,7 +27,7 @@ class Profile(models.Model):
     about_profession = models.TextField(max_length=500, null=True, blank=True)
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.name}"
 
     class Meta:
         verbose_name_plural = "Profile"
@@ -82,7 +85,7 @@ class Skill(models.Model):
     order = models.IntegerField(default=0)
 
     def save(self, *args, **kwargs):
-        if not self.id and self.order == 0:
+        if not self.pk and self.order == 0:
             # Get the highest order value within the same SkillHead
             max_order = Skill.objects.filter(skill_head=self.skill_head).aggregate(
                 models.Max('order')
@@ -91,7 +94,7 @@ class Skill(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.skill_head.profile.name}'s skill"
+        return f"{getattr(self.skill_head, 'profile').name}'s skill"
 
     class Meta:
         verbose_name_plural = "Skills"
@@ -120,7 +123,7 @@ class Education(models.Model):
     description = models.TextField(max_length=400, null=True)
 
     def __str__(self) -> str:
-        return f"{self.resume.profile.name}"
+        return f"{getattr(self.resume, 'profile').name}"
 
     class Meta:
         verbose_name_plural = "Education"
@@ -136,7 +139,7 @@ class Experience(models.Model):
     responsibilities = models.TextField(max_length=200, null=True)
 
     def __str__(self) -> str:
-        return f"{self.resume.profile.name}"
+        return f"{getattr(self.resume, 'profile').name}"
 
     class Meta:
         verbose_name_plural = "Experience"
@@ -218,7 +221,7 @@ class PortfolioCategory (models.Model):
     name = models.CharField(max_length=30, null=True)
 
     def __str__(self) -> str:
-        return self.name
+        return self.name | ""
 
     class Meta:
         verbose_name_plural = "Portfolio Categories"
@@ -250,7 +253,7 @@ class PortfolioItem (models.Model):
     project_url = models.CharField(max_length=30, null=True)
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.name}"
 
     def get_absolute_url(self):
         return reverse("article_detail", kwargs={"slug": self.slug})

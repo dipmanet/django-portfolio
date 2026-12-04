@@ -9,7 +9,7 @@ from .models import *
 class ProfileAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Personal Info', {
-            'fields': ('name', 'age', 'dob', 'address', 'city', 'profile_picture')
+            'fields': ('name', 'age', 'dob', 'address', 'city', 'profile_picture', 'cover_bg_picture')
         }),
         ('Contact Details', {
             'fields': ('email', 'phone_number', 'website')

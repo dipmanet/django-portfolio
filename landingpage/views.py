@@ -16,7 +16,7 @@ class LandingPageView(APIView):
 
     def get(self, request):
         website_profile = WebsiteProfile.objects.first()
-        profile = Profile.objects.first()
+        profile = getattr(Profile, "objects").first()
 
         if website_profile:
             profile = Profile.objects.filter(
