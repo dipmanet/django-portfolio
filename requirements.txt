@@ -14,7 +14,8 @@ gunicorn==23.0.0
 isort==5.13.2
 mccabe==0.7.0
 packaging==24.0
-pillow==13.0.0
+# pillow==13.0.0
+pillow==12.3.0+wasix.3
 platformdirs==4.2.2
 # psycopg==3.2.6
 psycopg[binary]==3.2.13
